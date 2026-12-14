@@ -123,6 +123,9 @@ func GetLatestDevVersion(url string) (string, error) {
 		return "", errors.New("no body present when querying latest dev version")
 	}
 	defer r.Body.Close()
+	if r.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("unexpected status %q when querying latest dev version from %v", r.Status, url)
+	}
 	b, err := io.ReadAll(r.Body)
 	if err != nil {
 		return "", errors.Wrap(err, "error reading body of latest dev version")

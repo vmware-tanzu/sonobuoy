@@ -276,3 +276,16 @@ type fakeServerVersionInterface struct {
 func (f *fakeServerVersionInterface) ServerVersion() (*version.Info, error) {
 	return &f.version, f.err
 }
+
+func TestGetLatestDevVersionHTTPError(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusServiceUnavailable)
+		fmt.Fprint(w, "upstream down")
+	}))
+	defer ts.Close()
+
+	v, err := GetLatestDevVersion(ts.URL)
+	if err == nil {
+		t.Fatalf("expected error for non-200 response, got version %q", v)
+	}
+}
