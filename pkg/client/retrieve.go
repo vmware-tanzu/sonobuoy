@@ -207,8 +207,8 @@ func UntarAll(reader io.Reader, destDir, filename string) (filenames []string, r
 				return filenames, err
 			}
 			filenames = append(filenames, outFileName)
-			defer outFile.Close()
 			if _, err := io.Copy(outFile, tarReader); err != nil {
+				_ = outFile.Close()
 				return filenames, err
 			}
 			if err := outFile.Close(); err != nil {
